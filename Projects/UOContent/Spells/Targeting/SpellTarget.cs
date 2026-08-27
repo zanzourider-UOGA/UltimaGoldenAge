@@ -9,6 +9,7 @@ public class SpellTarget<T> : Target, ISpellTarget<T> where T : class, IPoint3D
     private static readonly bool _canTargetItem = typeof(T).IsAssignableFrom(typeof(Item));
 
     private readonly bool _retryOnLos;
+    private bool _targetSelectedBeforeCast;
     protected readonly ITargetingSpell<T> _spell;
 
     public SpellTarget(
@@ -46,7 +47,19 @@ public class SpellTarget<T> : Target, ISpellTarget<T> where T : class, IPoint3D
         from.SendLocalizedMessage(500237); // Target can not be seen.
     }
 
-    protected override void OnTarget(Mobile from, object o) => _spell.Target(o as T);
+    protected override void OnTarget(Mobile from, object o)
+    {
+        var target = o as T;
+
+        if (_spell is Spell spell && spell.WaitingForTarget)
+        {
+            _targetSelectedBeforeCast = true;
+            spell.BeginTargetedCast(target, () => _spell.Target(target));
+            return;
+        }
+
+        _spell.Target(target);
+    }
 
     protected override void OnTargetOutOfLOS(Mobile from, object o)
     {
@@ -60,5 +73,11 @@ public class SpellTarget<T> : Target, ISpellTarget<T> where T : class, IPoint3D
         from.Target.BeginTimeout(from, TimeoutTime - Core.TickCount);
     }
 
-    protected override void OnTargetFinish(Mobile from) => _spell?.FinishSequence();
+    protected override void OnTargetFinish(Mobile from)
+    {
+        if (!_targetSelectedBeforeCast)
+        {
+            _spell?.FinishSequence();
+        }
+    }
 }

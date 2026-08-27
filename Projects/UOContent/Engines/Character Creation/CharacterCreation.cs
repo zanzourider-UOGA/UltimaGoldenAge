@@ -239,7 +239,7 @@ public static partial class CharacterCreation
             {
                 if (((Account)pm.Account).Young)
                 {
-                    pm.Young = true;
+                    pm.Young = false;
 
                     newChar.BankBox.DropItem(new NewPlayerTicket
                     {

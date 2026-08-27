@@ -1,4 +1,4 @@
-﻿namespace Server.Regions;
+namespace Server.Regions;
 
 public static class RegionJsonRegistration
 {
@@ -8,6 +8,7 @@ public static class RegionJsonRegistration
         RegionJsonSerializer.Register<TownRegion>();
         RegionJsonSerializer.Register<DungeonRegion>();
         RegionJsonSerializer.Register<GuardedRegion>();
+        RegionJsonSerializer.Register<SafeZoneRegion>();
 
         // Travel registricted regions
         RegionJsonSerializer.Register<GreenAcresRegion>();

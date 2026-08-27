@@ -27,6 +27,10 @@ namespace Server.Spells
 
         private AnimTimer _animTimer;
         private CastTimer _castTimer;
+        private Action _preselectedTargetAction;
+        private object _preselectedTarget;
+
+        public bool WaitingForTarget { get; private set; }
 
         public Spell(Mobile caster, Item scroll, SpellInfo info)
         {
@@ -65,7 +69,7 @@ namespace Server.Spells
 
         public virtual bool BlockedByHorrificBeast => true;
         public virtual bool BlockedByAnimalForm => true;
-        public virtual bool BlocksMovement => IsCasting;
+        public virtual bool BlocksMovement => false;
 
         public virtual bool CheckNextSpellTime => Scroll is not BaseWand;
 
@@ -460,6 +464,20 @@ namespace Server.Spells
             }
         }
 
+        public void BeginTargetedCast(object target, Action targetAction)
+        {
+            FinishSequence();
+
+            WaitingForTarget = false;
+            _preselectedTarget = target;
+            _preselectedTargetAction = targetAction;
+
+            if (!Cast())
+            {
+                _preselectedTarget = null;
+                _preselectedTargetAction = null;
+            }
+        }
         public bool Cast()
         {
             StartCastTime = Core.TickCount;
@@ -521,6 +539,13 @@ namespace Server.Spells
 
                 if (Caster.Mana >= requiredMana)
                 {
+                    if (this is ITargetingSpell && _preselectedTargetAction == null)
+                    {
+                        WaitingForTarget = true;
+                        OnCast();
+                        return true;
+                    }
+
                     if (Caster.Spell == null && Caster.CheckSpellCast(this) && CheckCast() &&
                         Caster.Region.OnBeginSpellCast(Caster, this))
                     {
@@ -961,20 +986,43 @@ namespace Server.Spells
                 {
                     m_Spell.State = SpellState.Sequencing;
                     m_Spell._castTimer = null;
+
                     caster.OnSpellCast(m_Spell);
                     caster.Region?.OnSpellCast(caster, m_Spell);
+
                     caster.NextSpellTime =
-                        Core.TickCount + (int)m_Spell.GetCastRecovery().TotalMilliseconds; // Spell.NextSpellDelay;
+                        Core.TickCount + (int)m_Spell.GetCastRecovery().TotalMilliseconds;
 
-                    caster.Delta(MobileDelta.Flags); // Update paralyze
+                    caster.Delta(MobileDelta.Flags);
 
-                    var originalTarget = caster.Target;
+                    var targetAction = m_Spell._preselectedTargetAction;
+                    var target = m_Spell._preselectedTarget;
 
-                    m_Spell.OnCast();
+                    m_Spell._preselectedTargetAction = null;
+                    m_Spell._preselectedTarget = null;
 
-                    if (caster.Player && caster.Target != originalTarget)
+                    if (targetAction != null)
                     {
-                        caster.Target?.BeginTimeout(caster, 30000); // 30 seconds
+                        if (target == null || !caster.CanSee(target) || !caster.InLOS(target))
+                        {
+                            caster.SendLocalizedMessage(500237); // Target can not be seen.
+                            m_Spell.FinishSequence();
+                            return;
+                        }
+
+                        targetAction();
+                        m_Spell.FinishSequence();
+                    }
+                    else
+                    {
+                        var originalTarget = caster.Target;
+
+                        m_Spell.OnCast();
+
+                        if (caster.Player && caster.Target != originalTarget)
+                        {
+                            caster.Target?.BeginTimeout(caster, 30000);
+                        }
                     }
 
                     m_Spell._castTimer = null;

@@ -9,7 +9,11 @@ public interface IRangedSpell
     void FinishSequence();
 }
 
-public interface ITargetingSpell<in T> : IRangedSpell where T : IPoint3D
+public interface ITargetingSpell : IRangedSpell
+{
+}
+
+public interface ITargetingSpell<in T> : ITargetingSpell where T : IPoint3D
 {
     void Target(T target);
 }
