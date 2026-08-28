@@ -23,7 +23,7 @@ namespace Server.Spells.Eighth
 
         public override SpellCircle Circle => SpellCircle.Eighth;
 
-        public int TargetRange => 1;
+        public int TargetRange => 15;
 
         public void Target(Mobile m)
         {
@@ -64,7 +64,7 @@ namespace Server.Spells.Eighth
                 m.PlaySound(0x214);
                 m.FixedEffect(0x376A, 10, 16);
 
-                m.SendGump(new ResurrectGump(Caster));
+                m.Resurrect();
             }
         }
 

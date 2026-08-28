@@ -1617,6 +1617,26 @@ public sealed partial class Map : IComparable<Map>, ISpanFormattable, ISpanParsa
 
         foreach (var item in GetItemsInBounds(rect))
         {
+            if (item is ILineOfSightBlocker)
+            {
+                for (var i = 0; i < path.Count; ++i)
+                {
+                    var pathPoint = path[i];
+
+                    if (
+                        item.X == pathPoint.X &&
+                        item.Y == pathPoint.Y &&
+                        (item.X != origin.X || item.Y != origin.Y) &&
+                        (item.X != end.X || item.Y != end.Y)
+                    )
+                    {
+                        return false;
+                    }
+                }
+
+                continue;
+            }
+
             if (!item.Visible)
             {
                 continue;

@@ -261,10 +261,7 @@ namespace Server.Spells
             return damage / 100;
         }
 
-        public virtual bool ConsumeReagents() =>
-            Scroll != null || !Caster.Player ||
-            AosAttributes.GetValue(Caster, AosAttribute.LowerRegCost) > Utility.Random(100) ||
-            DuelContext.IsFreeConsume(Caster) || Caster.Backpack?.ConsumeTotal(Info.Reagents, Info.Amounts) == -1;
+        public virtual bool ConsumeReagents() => true;
 
         public virtual double GetInscribeSkill(Mobile m) => m.Skills.Inscribe.Value;
 
@@ -1001,16 +998,22 @@ namespace Server.Spells
                     m_Spell._preselectedTargetAction = null;
                     m_Spell._preselectedTarget = null;
 
-                    if (targetAction != null)
+                    if (target == null || !caster.CanSee(target) || !caster.InLOS(target))
                     {
-                        if (target == null || !caster.CanSee(target) || !caster.InLOS(target))
+                        // Se o jogador chegou a selecionar um alvo, a tentativa consome mana.
+                        if (target != null)
                         {
-                            caster.SendLocalizedMessage(500237); // Target can not be seen.
-                            m_Spell.FinishSequence();
-                            return;
+                            var mana = m_Spell.ScaleMana(m_Spell.GetMana());
+                            caster.Mana = caster.Mana >= mana ? caster.Mana - mana : 0;
                         }
 
-                        targetAction();
+                        caster.PlaySound(0x5C); // Som clássico de fizzle
+                        caster.SendLocalizedMessage(500237); // Target can not be seen.
+                        m_Spell.FinishSequence();
+                        return;
+                    }
+
+                    targetAction();
                         m_Spell.FinishSequence();
                     }
                     else
@@ -1027,7 +1030,7 @@ namespace Server.Spells
 
                     m_Spell._castTimer = null;
                 }
-            }
+            
 
             public void Tick()
             {

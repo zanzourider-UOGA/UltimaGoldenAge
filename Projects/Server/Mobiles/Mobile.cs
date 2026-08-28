@@ -1643,7 +1643,7 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
             {
                 m_Kills = Math.Max(value, 0);
 
-                if (oldValue >= 5 != Murderer)
+                if (oldValue >= 1 != Murderer)
                 {
                     Delta(MobileDelta.Noto);
                     InvalidateProperties();
@@ -1654,7 +1654,7 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
         }
     }
 
-    public virtual bool Murderer => Kills >= 5;
+    public virtual bool Murderer => Kills >= 1;
 
     [CommandProperty(AccessLevel.Counselor, AccessLevel.GameMaster)]
     public virtual bool Criminal

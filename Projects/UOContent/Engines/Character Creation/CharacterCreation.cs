@@ -315,6 +315,16 @@ public static partial class CharacterCreation
             }
         }
 
+        // Todos os jogadores normais nascem na Commerce Zone
+        return new CityInfo(
+            "Commerce Zone",
+            "Commerce Zone",
+            3499,
+            2574,
+            14,
+            Map.Trammel
+        );
+
         if (Core.SA)
         {
             return args.City;
@@ -714,24 +724,21 @@ public static partial class CharacterCreation
         }
     }
 
-    private static void EquipItem(Mobile m, Item item, bool mustEquip = false)
+    private static void EquipItem(this Mobile m, Item item)
     {
-        if (item == null)
+        m.EquipItem(item, false);
+    }
+
+    private static void EquipItem(this Mobile m, Item item, bool mustEquip)
+    {
+        item.LootType = LootType.Regular;
+
+        if (m != null && m.EquipItem(item))
         {
             return;
         }
 
-        if (!Core.AOS && item.LootType == LootType.Regular)
-        {
-            item.LootType = LootType.Newbied;
-        }
-
-        if (m?.EquipItem(item) == true)
-        {
-            return;
-        }
-
-        var pack = m?.Backpack;
+        var pack = m.Backpack;
 
         if (!mustEquip && pack != null)
         {
@@ -745,10 +752,7 @@ public static partial class CharacterCreation
 
     private static void PackItem(this Mobile m, Item item)
     {
-        if (!Core.AOS && item.LootType == LootType.Regular)
-        {
-            item.LootType = LootType.Newbied;
-        }
+        item.LootType = LootType.Regular;
 
         var pack = m.Backpack;
 

@@ -1,5 +1,6 @@
 using System;
 using Server.Items;
+using Server.Regions;
 using Server.Targeting;
 
 namespace Server.Engines.Harvest
@@ -124,6 +125,12 @@ namespace Server.Engines.Harvest
 
         public override bool CheckHarvest(Mobile from, Item tool)
         {
+            if (from.Region.IsPartOf<SafeZoneRegion>())
+            {
+                from.SendMessage("Você não pode obter recursos dentro da safe zone.");
+                return false;
+            }
+
             if (!base.CheckHarvest(from, tool))
             {
                 return false;
@@ -140,6 +147,20 @@ namespace Server.Engines.Harvest
 
         public override bool CheckHarvest(Mobile from, Item tool, HarvestDefinition def, object toHarvest)
         {
+            if (toHarvest is IPoint3D target)
+            {
+                var targetRegion = Region.Find(
+                    new Point3D(target.X, target.Y, target.Z),
+                    from.Map
+                );
+
+                if (targetRegion.IsPartOf<SafeZoneRegion>())
+                {
+                    from.SendMessage("Resource gathering is not allowed in this area.");
+                    return false;
+                }
+            }
+
             if (!base.CheckHarvest(from, tool, def, toHarvest))
             {
                 return false;

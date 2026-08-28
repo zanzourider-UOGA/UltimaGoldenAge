@@ -2386,6 +2386,39 @@ namespace Server.Mobiles
 
             if (Alive && !wasAlive)
             {
+                // Se ressuscitou exatamente no tile do próprio corpo,
+                // recupera tudo que ainda restar no corpse para a backpack.
+                if (
+                    this.Corpse is Corpse corpse &&
+                    !corpse.Deleted &&
+                    corpse.Owner == this &&
+                    corpse.Map == Map &&
+                    corpse.X == X &&
+                    corpse.Y == Y &&
+                    Backpack != null
+                )
+                {
+                    var remainingItems = new List<Item>(corpse.Items);
+                    var recoveredItems = 0;
+
+                    foreach (var item in remainingItems)
+                    {
+                        if (item == null || item.Deleted)
+                        {
+                            continue;
+                        }
+
+                        Backpack.DropItem(item);
+                        recoveredItems++;
+                    }
+
+                    if (recoveredItems > 0)
+                    {
+                        corpse.SelfLooted = true;
+                        SendMessage("Seus pertences foram recuperados do seu corpo.");
+                    }
+                }
+
                 var deathRobe = new DeathRobe();
 
                 if (!EquipItem(deathRobe))
