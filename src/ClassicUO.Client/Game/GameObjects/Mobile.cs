@@ -252,25 +252,12 @@ namespace ClassicUO.Game.GameObjects
         /// <param name="showMessage">Whether to display the "Now following" overhead message.</param>
         public void Follow(bool showMessage = true)
         {
-            if (ProfileManager.CurrentProfile == null)
-                return;
-
-            if (showMessage)
+            // Golden Age: Auto Follow desabilitado.
+            if (ProfileManager.CurrentProfile != null)
             {
-                World.MessageManager.HandleMessage
-                (
-                    World.Player,
-                    TazLang.Get("now_following"),
-                    string.Empty,
-                    0,
-                    MessageType.Regular,
-                    3,
-                    TextType.CLIENT
-                );
+                ProfileManager.CurrentProfile.FollowingMode = false;
+                ProfileManager.CurrentProfile.FollowingTarget = 0;
             }
-
-            ProfileManager.CurrentProfile.FollowingMode = true;
-            ProfileManager.CurrentProfile.FollowingTarget = Serial;
         }
 
         private void CalculateRandomIdleTime()
@@ -971,7 +958,8 @@ namespace ClassicUO.Game.GameObjects
                 return;
             }
 
-            int offY = NameOverheadGump.CurrentHeight + NameOverheadTextExtraHeight;
+            // Golden Age: overhead clássico nunca reserva espaço para Nameplates.
+            int offY = 0;
 
             bool health = ProfileManager.CurrentProfile.ShowMobilesHP;
             int alwaysHP = ProfileManager.CurrentProfile.MobileHPShowWhen;
@@ -1012,11 +1000,7 @@ namespace ClassicUO.Game.GameObjects
             p.Y += (int)(Offset.Y - Offset.Z - smoothedAnimOffset);
             // Removed Camera.WorldToScreen() - text is now transformed by worldRTMatrix during rendering
 
-            if (ObjectHandlesStatus == ObjectHandlesStatus.DISPLAYING)
-            {
-                p.Y -= Constants.OBJECT_HANDLES_GUMP_HEIGHT;
-            }
-
+        
             if (
                 health
                 && HitsTexture != null

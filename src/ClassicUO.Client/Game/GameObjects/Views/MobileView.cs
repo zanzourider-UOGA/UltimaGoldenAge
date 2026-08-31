@@ -505,30 +505,10 @@ namespace ClassicUO.Game.GameObjects
                 spriteTopY -= 5;
                 DrawHealthbar(batcher, drawX, spriteTopY, depth);
             }
-
-            if (profile.ShowMobileNameOverhead)
-            {
-                if (_nameText == null)
-                {
-                    string name = Name;
-
-                    if (World.OPL.TryGetNameAndData(this, out string oplname, out string opldata))
-                        if (oplname.NotNullNotEmpty())
-                            name = oplname;
-
-                    if(name.NotNullNotEmpty())
-                        _nameText = TextBox.GetOne(
-                            name, 
-                            profile.OverheadChatFont, 
-                            profile.OverheadChatFontSize, 
-                            Notoriety.GetHue(NotorietyFlag), 
-                            TextBox.RTLOptions.DefaultCenterStroked(profile.OverheadChatWidth));
-                }
-                else
-                {
-                    _nameText.Draw(batcher, drawX - (_nameText.Width >> 1), spriteTopY - _nameText.Height, depth);
-                }
-            }
+            // Golden Age:
+            // Nome permanente moderno sobre mobiles removido.
+            // Fala e palavras de magia continuam usando o sistema clássico
+            // TextContainer / WorldTextManager.
 
             FrameInfo.X = Math.Abs(FrameInfo.X);
             FrameInfo.Y = Math.Abs(FrameInfo.Y);

@@ -2544,11 +2544,10 @@ namespace ClassicUO.Game.Managers
                     break;
 
                 case MacroType.ToggleBandageAgent:
-                    bool newStatus = !ProfileManager.CurrentProfile.EnableBandageAgent;
-                    ProfileManager.CurrentProfile.EnableBandageAgent = newStatus;
-                    GameActions.Print($"Bandage agent {(newStatus ? "enabled" : "disabled")}.", newStatus ? Constants.HUE_SUCCESS : Constants.HUE_ERROR);
+                    // Golden Age: Bandage Agent automatico permanentemente desabilitado.
+                    ProfileManager.CurrentProfile.EnableBandageAgent = false;
+                    GameActions.Print("Bandage Agent is disabled in Golden Age.", Constants.HUE_ERROR);
                     break;
-
                 case MacroType.ToggleBuyAgent:
                     bool newBuyStatus = !ProfileManager.CurrentProfile.BuyAgentEnabled;
                     ProfileManager.CurrentProfile.BuyAgentEnabled = newBuyStatus;

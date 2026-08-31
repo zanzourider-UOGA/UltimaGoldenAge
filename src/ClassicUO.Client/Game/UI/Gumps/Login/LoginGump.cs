@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: BSD-2-Clause
+// SPDX-License-Identifier: BSD-2-Clause
 
 using ClassicUO.Configuration;
 using ClassicUO.Game.Managers;
@@ -42,7 +42,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
             byte font;
             ushort hue;
 
-            if (Client.Game.UO.Version < ClientVersion.CV_706400)
+            if (true)
             {
                 _buttonNormal = 0x15A4;
                 _buttonOver = 0x15A5;
@@ -91,7 +91,8 @@ namespace ClassicUO.Game.UI.Gumps.Login
                     {
                         X = 60,
                         Y = 385,
-                        ButtonAction = ButtonAction.Activate
+                        ButtonAction = ButtonAction.Activate,
+                        IsVisible = false
                     }
                 );
 
@@ -495,9 +496,9 @@ namespace ClassicUO.Game.UI.Gumps.Login
                 PlatformHelper.LaunchBrowser("https://tazuo.org");
             }, true, false));
 
-            c.Add(new ContextMenuItemEntry(TazLang.Get("tuodiscord"), () =>
+            c.Add(new ContextMenuItemEntry("Discord", () =>
             {
-                PlatformHelper.LaunchBrowser("https://discord.gg/QvqzkB95G4");
+                PlatformHelper.LaunchBrowser("https://discord.gg/hWnSNZJSJc");
             }, true, false));
 
             c.Add(new ContextMenuItemEntry(TazLang.Get("cuowebsite"), () =>

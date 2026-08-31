@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: BSD-2-Clause
+// SPDX-License-Identifier: BSD-2-Clause
 
 using System;
 using System.Collections.Generic;
@@ -117,7 +117,7 @@ namespace ClassicUO.Game.UI.Gumps
                 LegionScripting.LegionScripting.DownloadApiPy();
             }
 
-            if (Settings.GlobalSettings.FPS < GameController.SupportedRefreshRate)
+            if (false && Settings.GlobalSettings.FPS < GameController.SupportedRefreshRate)
             {
                 _userNotifications ??= new();
                 _userNotifications.Add(($"Your monitor supports {GameController.SupportedRefreshRate} fps, but you currently have your fps limited to {Settings.GlobalSettings.FPS}. " +

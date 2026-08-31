@@ -145,10 +145,12 @@ internal static class CharacterStatus
                     {
                         if (Client.Game.UO.Version >= Utility.ClientVersion.CV_500A)
                             world.Player.WeightMax = (ushort)(
-                                7 * (world.Player.Strength >> 1) + 40
+                                (40 + ((7 * world.Player.Strength) / 2)) * 2
                             );
                         else
-                            world.Player.WeightMax = (ushort)(world.Player.Strength * 4 + 25);
+                            world.Player.WeightMax = (ushort)(
+                                (25 + (world.Player.Strength * 4)) * 2
+                            );
                     }
 
                     if (type >= 3) //Renaissance

@@ -20,6 +20,12 @@ namespace ClassicUO.Game.UI.Gumps
 {
     public class NameOverheadGump : Gump
     {
+        // Golden Age:
+        // Mantemos o mecanismo interno de NameOverhead ativo porque o TazUO
+        // o utiliza em conjunto com outros elementos de overhead, mas a
+        // Nameplate moderna nunca deve ser renderizada para o jogador.
+        private static bool GoldenAgeHideNameplates => true;
+
         private AlphaBlendControl _background;
         private Point _lockedPosition,
             _lastLeftMousePositionDown;
@@ -52,7 +58,7 @@ namespace ClassicUO.Game.UI.Gumps
 
         public static void InvalidateAllLayouts()
         {
-            foreach (var gump in UIManager.Gumps)
+            foreach (IGui gump in UIManager.Gumps)
             {
                 if (gump is NameOverheadGump nameOverhead)
                 {
@@ -65,6 +71,15 @@ namespace ClassicUO.Game.UI.Gumps
         {
             get
             {
+                // Golden Age:
+                // A Nameplate não ocupa espaço visual. O objeto continua
+                // existindo internamente, mas o overhead clássico não deve
+                // ser deslocado para reservar espaço para uma Nameplate.
+                if (GoldenAgeHideNameplates)
+                {
+                    return 0;
+                }
+
                 if (NameOverHeadManager.IsShowing)
                 {
                     return currentHeight;
@@ -78,7 +93,8 @@ namespace ClassicUO.Game.UI.Gumps
             }
         }
 
-        public new UILayer LayerOrder {
+        public new UILayer LayerOrder
+        {
             get
             {
                 if (IsFocused)
@@ -816,6 +832,15 @@ namespace ClassicUO.Game.UI.Gumps
 
         public override bool Draw(UltimaBatcher2D batcher, int x, int y)
         {
+            // Golden Age:
+            // O NameOverheadGump continua existindo internamente, mas
+            // a Nameplate moderna nunca é desenhada.
+            if (GoldenAgeHideNameplates)
+            {
+                IsVisible = false;
+                return false;
+            }
+
             if (IsDisposed)
             {
                 return false;
@@ -1062,10 +1087,7 @@ namespace ClassicUO.Game.UI.Gumps
             return new Rectangle(GetCenteredX(x, nameWidth), y, Math.Max(1, nameWidth), nameHeight);
         }
 
-        private int GetCenteredX(int x, int width)
-        {
-            return x + Math.Max(0, (Width - width) >> 1);
-        }
+        private int GetCenteredX(int x, int width) => x + Math.Max(0, (Width - width) >> 1);
 
         private void DrawNamePlateBackground(UltimaBatcher2D batcher, Entity entity, Rectangle bounds, int radius)
         {
@@ -1075,7 +1097,7 @@ namespace ClassicUO.Game.UI.Gumps
 
             DrawRoundedRectangle(batcher, _borderColor, bounds, borderHue, radius);
 
-            Rectangle innerBounds = new Rectangle(bounds.X + 1, bounds.Y + 1, Math.Max(0, bounds.Width - 2), Math.Max(0, bounds.Height - 2));
+            var innerBounds = new Rectangle(bounds.X + 1, bounds.Y + 1, Math.Max(0, bounds.Width - 2), Math.Max(0, bounds.Height - 2));
 
             if (innerBounds.Width <= 0 || innerBounds.Height <= 0)
             {
@@ -1253,13 +1275,11 @@ namespace ClassicUO.Game.UI.Gumps
             batcher.Draw(iconInfo.Texture, _wordOfDeathIconBounds, iconInfo.UV, ShaderHueTranslator.GetHueVector(0));
         }
 
-        private bool ShouldDrawWordOfDeathIcon(Mobile mobile)
-        {
-            return mobile != null
-                   && ProfileManager.CurrentProfile.NamePlateShowWordOfDeathIcon
-                   && mobile.HitsMax > 0
-                   && GetResourcePercent(mobile.Hits, mobile.HitsMax) <= WORD_OF_DEATH_HEALTH_THRESHOLD;
-        }
+        private bool ShouldDrawWordOfDeathIcon(Mobile mobile) =>
+            mobile != null
+            && ProfileManager.CurrentProfile.NamePlateShowWordOfDeathIcon
+            && mobile.HitsMax > 0
+            && GetResourcePercent(mobile.Hits, mobile.HitsMax) <= WORD_OF_DEATH_HEALTH_THRESHOLD;
 
         private bool TryCastWordOfDeathFromIcon(int x, int y)
         {
@@ -1275,7 +1295,7 @@ namespace ClassicUO.Game.UI.Gumps
                 return false;
             }
 
-            Rectangle localIconBounds = new Rectangle(
+            var localIconBounds = new Rectangle(
                 _wordOfDeathIconBounds.X - X,
                 _wordOfDeathIconBounds.Y - Y,
                 _wordOfDeathIconBounds.Width,
@@ -1312,7 +1332,7 @@ namespace ClassicUO.Game.UI.Gumps
 
             DrawRoundedRectangle(batcher, _borderColor, bounds, ShaderHueTranslator.GetHueVector(0), radius);
 
-            Rectangle fillBounds = new Rectangle(bounds.X + 1, bounds.Y + 1, Math.Max(0, bounds.Width - 2), Math.Max(0, bounds.Height - 2));
+            var fillBounds = new Rectangle(bounds.X + 1, bounds.Y + 1, Math.Max(0, bounds.Width - 2), Math.Max(0, bounds.Height - 2));
 
             if (fillBounds.Width > 0 && fillBounds.Height > 0)
             {
@@ -1333,15 +1353,10 @@ namespace ClassicUO.Game.UI.Gumps
             }
         }
 
-        private static double GetResourcePercent(int current, int max)
-        {
-            return max <= 0 ? 0 : Math.Clamp((double)current / max, 0, 1);
-        }
+        private static double GetResourcePercent(int current, int max) => max <= 0 ? 0 : Math.Clamp((double)current / max, 0, 1);
 
-        private static int GetCornerRadius(int width, int height)
-        {
-            return Math.Clamp(ProfileManager.CurrentProfile.NamePlateCornerRadius, 0, Math.Min(width, height) >> 1);
-        }
+        private static int GetCornerRadius(int width, int height) =>
+            Math.Clamp(ProfileManager.CurrentProfile.NamePlateCornerRadius, 0, Math.Min(width, height) >> 1);
 
         // Renderer-only rounded fill: uses UltimaBatcher2D/XNA textures, not System.Drawing/GDI.
         private static void DrawRoundedRectangle(UltimaBatcher2D batcher, Texture2D texture, Rectangle bounds, Vector3 hueVector, int radius)

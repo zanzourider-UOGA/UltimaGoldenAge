@@ -1155,39 +1155,9 @@ namespace ClassicUO.Game
 
         public bool WalkTo(int x, int y, int z, int distance, bool run = true)
         {
-            if (_world.Player == null /*|| World.Player.Stamina == 0*/ || _world.Player.IsParalyzed)
-            {
-                return false;
-            }
-
-            _zLevelDiff = ProfileManager.CurrentProfile.PathfindingZLevelDiff;
-            _multiBufferPenalty = ProfileManager.CurrentProfile.PathfindingMultiBuffer;
-
-            EventSink.InvokeOnPathFinding(null, new Vector4(x, y, z, distance));
-
-            CleanupPathfinding();
-            _pointIndex = 0;
-            _goalNode = null;
-            _run = run;
-            _startPoint.X = _world.Player.X;
-            _startPoint.Y = _world.Player.Y;
-            _endPoint.X = x;
-            _endPoint.Y = y;
-            _endPointZ = z;
-            _pathfindDistance = distance;
-            AutoWalking = true;
-
-            if (FindPath(MaxNodes, false, run))
-            {
-                _pointIndex = 1;
-                ProcessAutoWalk();
-            }
-            else
-            {
-                AutoWalking = false;
-            }
-
-            return _path.Count != 0;
+            // Golden Age: pathfinding/auto-walk desabilitado.
+            AutoWalking = false;
+            return false;
         }
 
         /// <summary>
@@ -1212,48 +1182,12 @@ namespace ClassicUO.Game
             // Re-run from the player's present position to the previously requested target.
             WalkTo(_endPoint.X, _endPoint.Y, _endPointZ, _pathfindDistance);
         }
-
+        
         public void ProcessAutoWalk()
         {
-            if (AutoWalking && _world.InGame && _world.Player.Walker.StepsCount < Constants.MAX_STEP_COUNT && _world.Player.Walker.LastStepRequestTime <= Time.Ticks)
-            {
-                if (_pointIndex >= 0 && _pointIndex < _path.Count)
-                {
-                    PathNode p = _path[_pointIndex];
-
-                    _world.Player.GetEndPosition(out int x, out int y, out sbyte z, out Direction dir);
-
-                    if (dir == (Direction)p.Direction)
-                    {
-                        _pointIndex++;
-                    }
-
-                    if (!_world.Player.Walk((Direction)p.Direction, _run))
-                    {
-                        // For computed paths (WorldMap nav), give the pathfinder a chance to replan
-                        // around the blocked tile — likely a dynamic item not in statics.mul.
-                        // Tear down first so the hook can safely issue a new StartComputedPath.
-                        if (_computedPathActive && OnComputedPathStepFailed != null)
-                        {
-                            var hook = OnComputedPathStepFailed;
-                            int blockedX = p.X;
-                            int blockedY = p.Y;
-                            StopAutoWalk();
-                            hook.Invoke(blockedX, blockedY);
-                        }
-                        else
-                        {
-                            StopAutoWalk();
-                        }
-                    }
-                }
-                else
-                {
-                    StopAutoWalk();
-                }
-            }
+            // Golden Age: impede qualquer caminhada automática.
+            AutoWalking = false;
         }
-
         public void StopAutoWalk()
         {
             AutoWalking = false;
@@ -1261,7 +1195,6 @@ namespace ClassicUO.Game
             _computedPathActive = false;
             CleanupPathfinding();
         }
-
         private static void CleanupPathfinding()
         {
             // Clean up any remaining nodes in the open set

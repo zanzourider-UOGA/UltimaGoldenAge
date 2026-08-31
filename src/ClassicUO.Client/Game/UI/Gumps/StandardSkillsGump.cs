@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: BSD-2-Clause
+// SPDX-License-Identifier: BSD-2-Clause
 
 using System;
 using System.Collections.Generic;
@@ -89,7 +89,8 @@ namespace ClassicUO.Game.UI.Gumps
                 _scrollArea.Width - S(14 + 44),
                 _scrollArea.Height - S(83 + _diffY),
                 false
-            ) { AcceptMouseInput = true, CanMove = true };
+            )
+            { AcceptMouseInput = true, CanMove = true };
 
             Add(_area);
 
@@ -109,7 +110,8 @@ namespace ClassicUO.Game.UI.Gumps
                     600,
                     0,
                     3
-                ) { X = _bottomComment.X + _bottomComment.Width + S(5), Y = _bottomComment.Y - S(5) }
+                )
+                { X = _bottomComment.X + _bottomComment.Width + S(5), Y = _bottomComment.Y - S(5) }
             );
             _skillsLabelSum.SetInternalScale(GumpScale);
 
@@ -138,7 +140,8 @@ namespace ClassicUO.Game.UI.Gumps
                     1,
                     0x0386,
                     false
-                ) { X = _newGroupButton.X + _newGroupButton.Width + S(30), Y = _newGroupButton.Y - S(6) }
+                )
+                { X = _newGroupButton.X + _newGroupButton.Width + S(30), Y = _newGroupButton.Y - S(6) }
             );
             _checkReal.ApplyScale(GumpScale, scalePosition: false);
 
@@ -152,13 +155,13 @@ namespace ClassicUO.Game.UI.Gumps
                     1,
                     0x0386,
                     false
-                ) { X = _newGroupButton.X + _newGroupButton.Width + S(30), Y = _newGroupButton.Y + S(7) }
+                )
+                { X = _newGroupButton.X + _newGroupButton.Width + S(30), Y = _newGroupButton.Y + S(7) }
             );
             _checkCaps.ApplyScale(GumpScale, scalePosition: false);
 
             _checkReal.ValueChanged += UpdateSkillsValues;
             _checkCaps.ValueChanged += UpdateSkillsValues;
-
 
             LoadSkills();
 
@@ -171,6 +174,7 @@ namespace ClassicUO.Game.UI.Gumps
                 IsSelectable = false,
                 //Alpha = 1f
             });
+
             // NiceButton renders its label through a child control; scale that subtree (size only,
             // the position above is already in scaled space).
             ApplyScaleRecursive(_resetGroups, scaleRootPosition: false);
@@ -207,7 +211,7 @@ namespace ClassicUO.Game.UI.Gumps
                 {
                     _isMinimized = value;
 
-                    _gumpPic.Graphic = value ? (ushort) 0x839 : (ushort) 0x82D;
+                    _gumpPic.Graphic = value ? (ushort)0x839 : (ushort)0x82D;
 
                     if (value)
                     {
@@ -232,7 +236,6 @@ namespace ClassicUO.Game.UI.Gumps
         }
 
         internal Checkbox _checkReal, _checkCaps;
-
 
         private void _picBase_MouseDoubleClick(object sender, MouseDoubleClickEventArgs e)
         {
@@ -273,21 +276,21 @@ namespace ClassicUO.Game.UI.Gumps
                 UIManager.Add(
                     new MessageBoxGump(World, 300, 200,
                                        "Skills will be placed in default groups.\nDo you want reset all groups?",
-                                               b =>
-                                               {
-                                                   if (b)
-                                                   {
-                                                       _skillsControl.Clear();
-                                                       _container.Clear();
+                                       b =>
+                                       {
+                                           if (b)
+                                           {
+                                               _skillsControl.Clear();
+                                               _container.Clear();
 
-                                                       World.SkillsGroupManager.Groups.Clear();
-                                                       World.SkillsGroupManager.MakeDefault();
+                                               World.SkillsGroupManager.Groups.Clear();
+                                               World.SkillsGroupManager.MakeDefault();
 
-                                                       LoadSkills();
+                                               LoadSkills();
 
-                                                       _container.ReArrangeChildren();
-                                                   }
-                                               }, false, MessageButtonType.OK_CANCEL));
+                                               _container.ReArrangeChildren();
+                                           }
+                                       }, false, MessageButtonType.OK_CANCEL));
             }
         }
 
@@ -304,14 +307,22 @@ namespace ClassicUO.Game.UI.Gumps
                     control.IsMinimized = true;
 
                     int count = g.Count;
+                    int visibleRow = 0;
 
                     for (int i = 0; i < count; i++)
                     {
                         byte index = g.GetSkill(i);
 
+                        // Golden Age: exibe apenas as skills clássicas (índices 0 a 48).
+                        if (index >= 49)
+                        {
+                            continue;
+                        }
+
                         if (index < Client.Game.UO.FileManager.Skills.SkillsCount)
                         {
-                            control.AddSkill(index, 0, 17 + i * 17);
+                            control.AddSkill(index, 0, 17 + visibleRow * 17);
+                            visibleRow++;
                         }
                     }
                 }
@@ -372,7 +383,7 @@ namespace ClassicUO.Game.UI.Gumps
 
         private void UpdateSkillsValues(object sender, EventArgs e)
         {
-            var checkbox = (Checkbox) sender;
+            var checkbox = (Checkbox)sender;
 
             if (_checkReal.IsChecked && _checkCaps.IsChecked)
             {
@@ -408,8 +419,10 @@ namespace ClassicUO.Game.UI.Gumps
             RepositionElements();
         }
 
-        private void SumTotalSkills() => _skillsLabelSum.Text = World.Player.Skills.Sum(s => _checkReal.IsChecked ? s.Base : s.Value).ToString("F1");
-
+        private void SumTotalSkills() =>
+            _skillsLabelSum.Text = World.Player.Skills
+                .Sum(s => _checkReal.IsChecked ? s.Base : s.Value)
+                .ToString("F1");
 
         private class SkillsGroupControl : Control
         {
@@ -512,18 +525,12 @@ namespace ClassicUO.Game.UI.Gumps
                             _gumpPic.IsVisible = true;
                             _textbox.IsEditable = false;
                             _textbox.AllowSelection = false;
-                            //UIManager.KeyboardFocusControl = null;
-                            //UIManager.SystemChat.SetFocus();
-
                             break;
 
                         case 1:
                             _gumpPic.IsVisible = true;
                             _textbox.IsEditable = false;
                             _textbox.AllowSelection = false;
-                            //UIManager.KeyboardFocusControl = null;
-
-                            //UIManager.SystemChat.SetFocus();
                             break;
 
                         case 2:
@@ -547,7 +554,6 @@ namespace ClassicUO.Game.UI.Gumps
                 };
             }
 
-
             public int Count => _skills.Count;
 
             public bool IsMinimized
@@ -555,7 +561,7 @@ namespace ClassicUO.Game.UI.Gumps
                 get => _isMinimized;
                 set
                 {
-                    ushort graphic = (ushort) (value ? 0x0827 : 0x826);
+                    ushort graphic = (ushort)(value ? 0x0827 : 0x826);
 
                     _button.ButtonGraphicNormal = graphic;
                     _button.ButtonGraphicOver = graphic;
@@ -570,7 +576,6 @@ namespace ClassicUO.Game.UI.Gumps
                     WantUpdateSize = true;
                 }
             }
-
 
             public void AddSkill(int index, int x, int y)
             {
@@ -621,29 +626,26 @@ namespace ClassicUO.Game.UI.Gumps
             {
                 if (UIManager.LastControlMouseDown(MouseButtonType.Left) is SkillItemControl skillControl)
                 {
-                    if (skillControl.Parent // databox
-                                    .Parent // skillgruop
+                    if (skillControl.Parent
+                                    .Parent
                         != this)
                     {
-                        var originalGroup = (SkillsGroupControl) skillControl.Parent.Parent;
+                        var originalGroup = (SkillsGroupControl)skillControl.Parent.Parent;
 
                         if (originalGroup != null)
                         {
-                            // remove from original control the skillcontrol
-                            if (!_group.Contains((byte) skillControl.Index))
+                            if (!_group.Contains((byte)skillControl.Index))
                             {
-                                byte index = (byte) skillControl.Index;
+                                byte index = (byte)skillControl.Index;
 
                                 originalGroup._skills.Remove(skillControl);
 
-                                // update groups
                                 originalGroup._group.Remove(index);
                                 _group.Add(index);
                                 _group.Sort();
 
                                 originalGroup._button.IsVisible = originalGroup._skills.Count != 0;
 
-                                // insert skillcontrol at the right index
                                 int itemCount = _group.Count;
 
                                 for (int i = 0; i < itemCount; i++)
@@ -662,7 +664,6 @@ namespace ClassicUO.Game.UI.Gumps
                                     }
                                 }
 
-                                // update gump positions
                                 UpdateSkillsPosition();
                                 originalGroup.UpdateSkillsPosition();
                             }
@@ -709,13 +710,14 @@ namespace ClassicUO.Game.UI.Gumps
 
                 if (key == SDL.SDL_Keycode.SDLK_DELETE && _status == 1)
                 {
-                    if (_gump.World.SkillsGroupManager.Remove(_group) && RootParent is StandardSkillsGump gump)
+                    if (_gump.World.SkillsGroupManager.Remove(_group)
+                        && RootParent is StandardSkillsGump gump)
                     {
                         SkillsGroupControl first = gump._skillsControl[0];
 
                         while (_box.Children.Count != 0)
                         {
-                            var skillControl = (SkillItemControl) _box.Children[0];
+                            var skillControl = (SkillItemControl)_box.Children[0];
 
                             int itemCount = first._group.Count;
 
@@ -812,7 +814,6 @@ namespace ClassicUO.Game.UI.Gumps
             private Lock _status;
             private readonly Label _value;
 
-
             private int S(int v) => ScaleHelper.Scaled(v, _gump.UIScale);
 
             public SkillItemControl(StandardSkillsGump gump, int index, int x, int y)
@@ -876,7 +877,6 @@ namespace ClassicUO.Game.UI.Gumps
                     return;
                 }
 
-
                 Width = S(255);
                 Height = S(17);
                 WantUpdateSize = true;
@@ -885,7 +885,6 @@ namespace ClassicUO.Game.UI.Gumps
             }
 
             public readonly int Index;
-
 
             public override void OnButtonClick(int buttonID)
             {
@@ -901,7 +900,7 @@ namespace ClassicUO.Game.UI.Gumps
                     }
 
                     Skill skill = _gump.World.Player.Skills[Index];
-                    byte newStatus = (byte) skill.Lock;
+                    byte newStatus = (byte)skill.Lock;
 
                     if (newStatus < 2)
                     {
@@ -914,8 +913,8 @@ namespace ClassicUO.Game.UI.Gumps
 
                     AsyncNetClient.Socket.Send_SkillStatusChangeRequest((ushort)Index, newStatus);
 
-                    skill.Lock = (Lock) newStatus;
-                    SetStatus((Lock) newStatus);
+                    skill.Lock = (Lock)newStatus;
+                    SetStatus((Lock)newStatus);
                 }
             }
 
@@ -931,7 +930,9 @@ namespace ClassicUO.Game.UI.Gumps
 
             public void UpdateValueText(bool showReal, bool showCap)
             {
-                if (_gump.World.Player == null || Index < 0 || Index >= _gump.World.Player.Skills.Length)
+                if (_gump.World.Player == null
+                    || Index < 0
+                    || Index >= _gump.World.Player.Skills.Length)
                 {
                     return;
                 }
@@ -961,11 +962,14 @@ namespace ClassicUO.Game.UI.Gumps
                 switch (_status)
                 {
                     default:
-                    case Lock.Up: return 0x0984;
+                    case Lock.Up:
+                        return 0x0984;
 
-                    case Lock.Down: return 0x0986;
+                    case Lock.Down:
+                        return 0x0986;
 
-                    case Lock.Locked: return 0x082C;
+                    case Lock.Locked:
+                        return 0x082C;
                 }
             }
 
@@ -978,15 +982,24 @@ namespace ClassicUO.Game.UI.Gumps
 
                 Client.Game.UO.GameCursor.IsDraggingCursorForced = false;
 
-                if (UIManager.LastControlMouseDown(MouseButtonType.Left) == this && _gump.World.Player.Skills[Index].IsClickable)
+                if (UIManager.LastControlMouseDown(MouseButtonType.Left) == this
+                    && _gump.World.Player.Skills[Index].IsClickable)
                 {
-                    if (UIManager.MouseOverControl == null || UIManager.MouseOverControl.RootParent != RootParent)
+                    if (UIManager.MouseOverControl == null
+                        || UIManager.MouseOverControl.RootParent != RootParent)
                     {
                         GetSpellFloatingButton(Index)?.Dispose();
 
                         if (Index >= 0 && Index < _gump.World.Player.Skills.Length)
                         {
-                            UIManager.Add(new SkillButtonGump(_gump.World, _gump.World.Player.Skills[Index], Mouse.Position.X - 44, Mouse.Position.Y - 22));
+                            UIManager.Add(
+                                new SkillButtonGump(
+                                    _gump.World,
+                                    _gump.World.Player.Skills[Index],
+                                    Mouse.Position.X - 44,
+                                    Mouse.Position.Y - 22
+                                )
+                            );
                         }
                     }
                 }
@@ -994,7 +1007,9 @@ namespace ClassicUO.Game.UI.Gumps
 
             private static SkillButtonGump GetSpellFloatingButton(int id)
             {
-                for (LinkedListNode<IGui> i = UIManager.Gumps.Last; i != null; i = i.Previous)
+                for (LinkedListNode<IGui> i = UIManager.Gumps.Last;
+                     i != null;
+                     i = i.Previous)
                 {
                     if (i.Value is SkillButtonGump g && g.SkillID == id)
                     {

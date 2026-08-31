@@ -29,6 +29,7 @@ namespace ClassicUO.Game.Scenes
         private uint _holdMouse2secOverItemTime;
         private bool _isMouseLeftDown;
         private bool _isSelectionActive;
+        private bool _goldenAgeTargetConsumedOnMouseDown;
         private Direction _lastBoatDirection;
         private bool _requestedWarMode;
         private bool _rightMousePressed,
@@ -96,7 +97,7 @@ namespace ClassicUO.Game.Scenes
 
         private bool MoveCharByController()
         {
-            if(!Client.Game.IsActive || ProfileManager.CurrentProfile == null || !ProfileManager.CurrentProfile.ControllerEnabled) return false;
+            if (!Client.Game.IsActive || ProfileManager.CurrentProfile == null || !ProfileManager.CurrentProfile.ControllerEnabled) return false;
 
             const float THRESHOLD = 0.3f;
 
@@ -447,6 +448,39 @@ namespace ClassicUO.Game.Scenes
                 return true;
             }
 
+            // Golden Age:
+            // When a target cursor is active and the player clicks an entity in the world,
+            // consume the target on MouseDown, matching the HealthBar behavior.
+            // The matching MouseUp is also consumed so the same click cannot become
+            // a normal single-click/name request after the spell target is selected.
+            if (_world.TargetManager.IsTargeting)
+            {
+                BaseGameObject targetObject = SelectedObject.Object;
+
+                if (targetObject is TextObject overheadText)
+                {
+                    targetObject = overheadText.Owner;
+                }
+
+                if (targetObject is Entity entity)
+                {
+                    _world.DelayedObjectClickManager.Clear(entity.Serial);
+
+                    SelectedObject.LastLeftDownObject = null;
+
+                    _isMouseLeftDown = false;
+                    _holdMouse2secOverItemTime = 0;
+
+                    Mouse.CancelDoubleClick = true;
+                    Mouse.LastLeftButtonClickTime = 0;
+
+                    _goldenAgeTargetConsumedOnMouseDown = true;
+                    _world.TargetManager.Target(entity.Serial);
+
+                    return true;
+                }
+            }
+
             SelectedObject.LastLeftDownObject = SelectedObject.Object;
 
             if (ProfileManager.CurrentProfile.EnableDragSelect && DragSelectModifierActive())
@@ -511,6 +545,25 @@ namespace ClassicUO.Game.Scenes
 
         private bool OnLeftMouseUp()
         {
+            if (_goldenAgeTargetConsumedOnMouseDown)
+            {
+                // Golden Age:
+                // The spell target was already selected on MouseDown.
+                // Do not let this same physical click continue through the normal
+                // MouseUp path and become a delayed single-click/name request.
+                _goldenAgeTargetConsumedOnMouseDown = false;
+
+                _isMouseLeftDown = false;
+                _holdMouse2secOverItemTime = 0;
+
+                SelectedObject.LastLeftDownObject = null;
+
+                Mouse.LastLeftButtonClickTime = 0;
+                Mouse.CancelDoubleClick = true;
+
+                return true;
+            }
+
             if (
                 UIManager.PopupMenu != null
                 && !UIManager.PopupMenu.Bounds.Contains(Mouse.Position.X, Mouse.Position.Y)
@@ -1459,7 +1512,7 @@ namespace ClassicUO.Game.Scenes
                                 )
                             )
                             {
-                                if(UIManager.SystemChat.TextBoxControl.Text.Length == 0)
+                                if (UIManager.SystemChat.TextBoxControl.Text.Length == 0)
                                     UIManager.SystemChat.ToggleChatVisibility();
                             }
                         }

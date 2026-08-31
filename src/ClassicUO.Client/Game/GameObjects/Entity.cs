@@ -34,9 +34,11 @@ namespace ClassicUO.Game.GameObjects
         public bool ExecuteAnimation = true;
         internal long LastAnimationChangeTime;
         public Flags Flags;
-        public ushort Hits { get => hits; set
+        public ushort Hits
+        {
+            get => hits; set
             {
-                if(Serial == World.Player)
+                if (Serial == World.Player)
                 {
                     hits = value;
                     EventSink.InvokeOnPlayerStatChange(this, value);
@@ -53,7 +55,9 @@ namespace ClassicUO.Game.GameObjects
         public byte HitsPercentage;
         public bool IsClicked;
         public uint LastStepTime;
-        public string Name { get
+        public string Name
+        {
+            get
             {
                 return field;
             }
@@ -61,7 +65,7 @@ namespace ClassicUO.Game.GameObjects
             {
                 field = value;
                 NameUpdated();
-            } 
+            }
         }
         public uint Serial;
         public HitsRequestStatus HitsRequest;
@@ -87,14 +91,14 @@ namespace ClassicUO.Game.GameObjects
 
         public RenderedText HitsTexture => _hitsPercText[HitsPercentage % _hitsPercText.Length];
 
-        public virtual void NameUpdated() {}
-        public virtual void OPLUpdated(ItemProperty newProps) {}
+        public virtual void NameUpdated() { }
+        public virtual void OPLUpdated(ItemProperty newProps) { }
 
         public bool Equals(Entity e) => e != null && Serial == e.Serial;
 
         public void FixHue(ushort hue)
         {
-            ushort fixedColor = (ushort) (hue & 0x3FFF);
+            ushort fixedColor = (ushort)(hue & 0x3FFF);
 
             if (fixedColor != 0)
             {
@@ -103,11 +107,11 @@ namespace ClassicUO.Game.GameObjects
                     fixedColor = 1;
                 }
 
-                fixedColor |= (ushort) (hue & 0xC000);
+                fixedColor |= (ushort)(hue & 0xC000);
             }
             else
             {
-                fixedColor = (ushort) (hue & 0x8000);
+                fixedColor = (ushort)(hue & 0x8000);
             }
 
             // Don't clobber an active script highlight; refresh its restore baseline instead.
@@ -169,6 +173,11 @@ namespace ClassicUO.Game.GameObjects
                     Socket.Send_NameRequest(Serial);
                 }
 
+                // Golden Age:
+                // Mantemos o NameOverheadGump existindo internamente porque
+                // algumas mensagens overhead do TazUO dependem desse mecanismo.
+                // A renderização visual da Nameplate será bloqueada no próprio
+                // NameOverheadGump.cs, sem destruir o objeto.
                 UIManager.Add(new NameOverheadGump(World, this), false);
             }
 
@@ -202,7 +211,7 @@ namespace ClassicUO.Game.GameObjects
 
                 for (LinkedObject i = Items; i != null; i = i.Next)
                 {
-                    var it = (Item) i;
+                    var it = (Item)i;
 
                     if (it.Graphic == graphic)
                     {
@@ -229,7 +238,7 @@ namespace ClassicUO.Game.GameObjects
             {
                 for (LinkedObject i = Items; i != null; i = i.Next)
                 {
-                    var it = (Item) i;
+                    var it = (Item)i;
 
                     if (it.Graphic == graphic && it.Hue == hue)
                     {
@@ -255,7 +264,7 @@ namespace ClassicUO.Game.GameObjects
         {
             for (LinkedObject i = Items; i != null; i = i.Next)
             {
-                var item = (Item) i;
+                var item = (Item)i;
 
                 if (item.Graphic == graphic)
                 {
@@ -266,7 +275,7 @@ namespace ClassicUO.Game.GameObjects
                 {
                     for (LinkedObject ic = Items; ic != null; ic = ic.Next)
                     {
-                        var childItem = (Item) ic;
+                        var childItem = (Item)ic;
 
                         Item res = childItem.GetItemByGraphic(graphic, deepsearch);
 
@@ -286,7 +295,7 @@ namespace ClassicUO.Game.GameObjects
         {
             for (LinkedObject i = Items; i != null; i = i.Next)
             {
-                var it = (Item) i;
+                var it = (Item)i;
 
                 if (!it.IsDestroyed && it.Layer == layer)
                 {

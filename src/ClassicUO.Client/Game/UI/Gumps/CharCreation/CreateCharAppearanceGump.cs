@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: BSD-2-Clause
+// SPDX-License-Identifier: BSD-2-Clause
 
 using System;
 using System.Collections.Generic;
@@ -139,63 +139,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 1
             );
 
-            // Races
-            Add
-            (
-                _humanRadio = new Button((int)Buttons.HumanButton, 0x0768, 0x0767)
-                {
-                    X = 180, Y = 435, ButtonAction = ButtonAction.Activate
-                },
-                1
-            );
-
-            Add
-            (
-                new Button((int) Buttons.HumanButton, 0x0702, 0x0704, 0x0703)
-                {
-                    X = 200, Y = 435, ButtonAction = ButtonAction.Activate
-                },
-                1
-            );
-
-            Add
-            (
-                _elfRadio = new Button((int)Buttons.ElfButton, 0x0768, 0x0767, 0x0768)
-                {
-                    X = 180, Y = 455, ButtonAction = ButtonAction.Activate
-                },
-                1
-            );
-
-            Add
-            (
-                new Button((int) Buttons.ElfButton, 0x0705, 0x0707, 0x0706)
-                {
-                    X = 200, Y = 455, ButtonAction = ButtonAction.Activate
-                },
-                1
-            );
-
-            if (Client.Game.UO.Version >= ClientVersion.CV_60144)
-            {
-                Add
-                (
-                    _gargoyleRadio = new Button((int)Buttons.GargoyleButton, 0x0768, 0x0767)
-                    {
-                        X = 60, Y = 435, ButtonAction = ButtonAction.Activate
-                    },
-                    1
-                );
-
-                Add
-                (
-                    new Button((int) Buttons.GargoyleButton, 0x07D3, 0x07D5, 0x07D4)
-                    {
-                        X = 80, Y = 435, ButtonAction = ButtonAction.Activate
-                    },
-                    1
-                );
-            }
+            // Race fixed to Human for Golden Age
 
             // Prev/Next
             Add
@@ -227,7 +171,6 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             );
 
             _maleRadio.IsClicked = true;
-            _humanRadio.IsClicked = true;
             _characterInfo.IsFemale = false;
             _characterInfo.Race = RaceType.HUMAN;
 
@@ -588,7 +531,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
 
         private void RandomizeAppearance()
         {
-            Random random = new Random();
+            var random = new Random();
             RaceType race = _characterInfo.Race;
 
             // Random hair style (keeps current race/gender)
@@ -1128,7 +1071,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
             public void RandomizeColor(Random random)
             {
                 // Build a throwaway picker box to resolve the available hues for this palette
-                ColorPickerBox box = new ColorPickerBox(_gump.World, 0, 0, _rows, _columns, _cellW, _cellH, _pallet);
+                var box = new ColorPickerBox(_gump.World, 0, 0, _rows, _columns, _cellW, _cellH, _pallet);
                 ushort[] hues = box.Hues;
 
                 if (hues.Length > 0)

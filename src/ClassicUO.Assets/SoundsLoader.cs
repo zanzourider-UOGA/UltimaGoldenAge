@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: BSD-2-Clause
+// SPDX-License-Identifier: BSD-2-Clause
 
 using ClassicUO.IO;
 using ClassicUO.Utility;
@@ -131,7 +131,7 @@ namespace ClassicUO.Assets
                 _musicData.Add(5, ("oldult04", true));
                 _musicData.Add(6, ("oldult05", true));
                 _musicData.Add(7, ("oldult06", true));
-                _musicData.Add(8, ("stones2", true));
+                _musicData.Add(8, ("UOGA", true));
                 _musicData.Add(9, ("britain1", true));
                 _musicData.Add(10, ("britain2", true));
                 _musicData.Add(11, ("bucsden", true));

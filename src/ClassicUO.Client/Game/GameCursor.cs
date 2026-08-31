@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: BSD-2-Clause
+// SPDX-License-Identifier: BSD-2-Clause
 
 using System;
 using System.Collections.Generic;
@@ -653,7 +653,7 @@ namespace ClassicUO.Game
                 && UIManager.MouseOverControl.IsEditable
             )
             {
-                return _cursorData[war, (int)GameCursorVisualType.Editing];
+                return _cursorData[war, (int)GameCursorVisualType.FatPointingWest];
             }
 
             ushort result = _cursorData[war, (int)GameCursorVisualType.FatPointingWest];
@@ -773,3 +773,4 @@ namespace ClassicUO.Game
         }
     }
 }
+

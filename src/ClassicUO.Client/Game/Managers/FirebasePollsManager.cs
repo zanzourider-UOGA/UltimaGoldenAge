@@ -189,13 +189,7 @@ public static class FirebasePollsManager
         if (unvoted <= 0)
             return null;
 
-        return unvoted == 1
-            ? TazLang.Get("polls_notify_one",
-                "There is a new TazUO poll you haven't voted on. Open Polls from the top bar menu to vote.")
-            : string.Format(
-                TazLang.Get("polls_notify_many",
-                    "There are {0} TazUO polls you haven't voted on. Open Polls from the top bar menu to vote."),
-                unvoted);
+        return null;
     }
 
     /// <summary>Counts how many of the given polls the user has not yet voted on.</summary>

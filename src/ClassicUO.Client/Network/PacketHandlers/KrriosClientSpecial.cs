@@ -68,13 +68,8 @@ internal static class KrriosClientSpecial
                 break;
 
             case 0xFE:
-
-                Client.Game.EnqueueAction(5000, () =>
-                {
-                    Log.Info("Razor ACK sent");
-                    AsyncNetClient.Socket.Send_RazorACK();
-                });
-
+                Log.Info("Golden Age assistant handshake ACK sent");
+                AsyncNetClient.Socket.Send_RazorACK();
                 break;
         }
     }

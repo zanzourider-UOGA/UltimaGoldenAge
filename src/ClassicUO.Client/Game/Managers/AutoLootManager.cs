@@ -95,7 +95,23 @@ namespace ClassicUO.Game.Managers
         private long _nextClearRecents = Time.Ticks + (ProfileManager.CurrentProfile?.AutoLootRetryDelay ?? 5000);
         private ProgressBarGump _progressBarGump;
         private int _currentLootTotalCount = 0;
-        private bool IsEnabled => ProfileManager.CurrentProfile.EnableAutoLoot;
+        // Golden Age: Auto Loot is permanently disabled.
+        // Keep the manager class/API available so the rest of TazUO still compiles,
+        // but no profile, macro, imported config or old setting can reactivate corpse auto-loot.
+        private bool IsEnabled => false;
+
+        private static void EnforceGoldenAgeAutoLootDisabled()
+        {
+            Profile profile = ProfileManager.CurrentProfile;
+
+            if (profile == null)
+                return;
+
+            profile.EnableAutoLoot = false;
+            profile.EnableAutoLootProgressBar = false;
+            profile.HueCorpseAfterAutoloot = false;
+            profile.AutoLootHumanCorpses = false;
+        }
 
         private readonly World _world;
 
@@ -103,34 +119,40 @@ namespace ClassicUO.Game.Managers
         {
             _world = Client.Game.UO.World;
             EnsureAtLeastOneList();
+            EnforceGoldenAgeAutoLootDisabled();
         }
 
         public bool IsBeingLooted(uint serial) => _quickContainsLookup.Contains(serial);
 
         public void LootItem(uint serial)
         {
-            Item item = _world.Items.Get(serial);
-            if (item != null) LootItem(item, null);
+            // Golden Age: direct Auto Loot API is disabled.
         }
 
         public void LootItem(Item item, AutoLootConfigEntry entry = null, AutoLootPriority priority = AutoLootPriority.Normal)
+        {
+            // Golden Age: direct Auto Loot API is disabled.
+        }
+
+        public void ForceLootContainer(uint serial)
+        {
+            // Golden Age: forced container Auto Loot is disabled.
+        }
+
+        /// <summary>
+        /// Internal queue used by the separate Scavenger feature.
+        /// Corpse Auto Loot never reaches this path because IsEnabled is permanently false.
+        /// </summary>
+        private void QueueLootItem(Item item, AutoLootConfigEntry entry = null, AutoLootPriority priority = AutoLootPriority.Normal)
         {
             if (item == null || !_recentlyLooted.Add(item.Serial) || !_quickContainsLookup.Add(item.Serial)) return;
 
             if (entry != null)
                 priority = entry.Priority;
+
             _lootItems.Enqueue((item, entry), priority);
             _currentLootTotalCount++;
             _nextClearRecents = Time.Ticks + (ProfileManager.CurrentProfile?.AutoLootRetryDelay ?? 5000);
-        }
-
-        public void ForceLootContainer(uint serial)
-        {
-            Item cont = _world.Items.Get(serial);
-
-            if (cont == null) return;
-
-            for (LinkedObject i = cont.Items; i != null; i = i.Next) CheckAndLoot((Item)i);
         }
 
         /// <summary>
@@ -149,12 +171,12 @@ namespace ClassicUO.Game.Managers
 
             if (i.ShouldAutoLoot)
             {
-                LootItem(i, null);
+                QueueLootItem(i, null);
                 return;
             }
 
             AutoLootConfigEntry entry = IsOnLootList(i);
-            if (entry != null) LootItem(i, entry);
+            if (entry != null) QueueLootItem(i, entry);
         }
 
         /// <summary>
@@ -376,6 +398,7 @@ namespace ClassicUO.Game.Managers
 
         public void OnSceneLoad()
         {
+            EnforceGoldenAgeAutoLootDisabled();
             Load();
             EventSink.OPLOnReceive += OnOPLReceived;
             EventSink.OnItemCreatedInternal += OnItemCreatedOrUpdated;
@@ -430,14 +453,17 @@ namespace ClassicUO.Game.Managers
 
         private void OnItemCreatedOrUpdated(object sender, EventArgs e)
         {
-            if (!_loaded || !IsEnabled) return;
+            if (!_loaded) return;
 
             if (sender is Item i)
             {
-                CheckCorpse(i);
+                // Golden Age: corpse Auto Loot is disabled.
+                if (IsEnabled)
+                    CheckCorpse(i);
 
-                // Check for ground items to auto-loot (scavenger functionality)
-                if (ProfileManager.CurrentProfile.EnableScavenger && i.OnGround && !i.IsCorpse && !i.IsLocked && i.Distance <= ProfileManager.CurrentProfile.AutoOpenCorpseRange) CheckAndLoot(i);
+                // Scavenger is a separate feature and remains available.
+                if (ProfileManager.CurrentProfile.EnableScavenger && i.OnGround && !i.IsCorpse && !i.IsLocked && i.Distance <= ProfileManager.CurrentProfile.AutoOpenCorpseRange)
+                    CheckAndLoot(i);
             }
         }
 
@@ -451,7 +477,11 @@ namespace ClassicUO.Game.Managers
 
         public void Update()
         {
-            if (!_loaded || !IsEnabled || !_world.InGame) return;
+            EnforceGoldenAgeAutoLootDisabled();
+
+            bool scavengerEnabled = ProfileManager.CurrentProfile?.EnableScavenger ?? false;
+
+            if (!_loaded || (!IsEnabled && !scavengerEnabled) || !_world.InGame) return;
 
             if (_nextLootTime > Time.Ticks) return;
 

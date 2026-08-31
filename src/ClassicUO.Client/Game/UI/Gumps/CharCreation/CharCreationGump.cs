@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: BSD-2-Clause
+// SPDX-License-Identifier: BSD-2-Clause
 
 using System.Linq;
 using ClassicUO.Game.Data;
@@ -18,6 +18,7 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
         private int _cityIndex;
         private CharCreationStep _currentStep;
         private LoadingGump _loadingGump;
+        private bool _characterCreationSent;
         private readonly LoginScene _loginScene;
         private ProfessionInfo _selectedProfession;
 
@@ -85,16 +86,16 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                 }
 
                 Skill skill2 = _character.Skills[skillIndex];
-                skill2.ValueFixed = (ushort) info.SkillDefVal[i, 1];
+                skill2.ValueFixed = (ushort)info.SkillDefVal[i, 1];
                 skill2.BaseFixed = 0;
                 skill2.CapFixed = 0;
                 skill2.Lock = Lock.Locked;
             }
 
             _selectedProfession = info;
-            _character.Strength = (ushort) _selectedProfession.StatsVal[0];
-            _character.Intelligence = (ushort) _selectedProfession.StatsVal[1];
-            _character.Dexterity = (ushort) _selectedProfession.StatsVal[2];
+            _character.Strength = (ushort)_selectedProfession.StatsVal[0];
+            _character.Intelligence = (ushort)_selectedProfession.StatsVal[1];
+            _character.Dexterity = (ushort)_selectedProfession.StatsVal[2];
 
             SetAttributes();
 
@@ -168,16 +169,17 @@ namespace ClassicUO.Game.UI.Gumps.CharCreation
                     break;
 
                 case CharCreationStep.ChooseCity:
-                    existing = Children.FirstOrDefault(page => page.Page == 4);
-
-                    if (existing != null)
+                    if (_characterCreationSent)
                     {
-                        Remove(existing);
+                        break;
                     }
 
-                    Add(new CreateCharSelectionCityGump(World, (byte) _selectedProfession.DescriptionIndex, _loginScene), 4);
+                    _characterCreationSent = true;
 
-                    ChangePage(4);
+                    // O servidor ignora a cidade escolhida e força a Commerce Zone.
+                    SetCity(0);
+                    CreateCharacter((byte)_selectedProfession.DescriptionIndex);
+                    IsVisible = false;
 
                     break;
             }

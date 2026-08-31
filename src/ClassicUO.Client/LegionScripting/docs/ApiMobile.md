@@ -1,6 +1,6 @@
 ---
 title: ApiMobile
-description:  Represents a Python-accessible mobile (NPC, creature, or player character).   Inherits entity and positional data from <see cref="ApiEntity"/> .  
+description:  Represents a Python-accessible mobile (NPC, creature, or player character).  Inherits entity and positional data from <see cref="ApiEntity"/> . 
 ---
 
 ## Class Description

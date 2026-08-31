@@ -19,7 +19,9 @@ public class ApiMobile : ApiEntity
     public int ManaDiff => Read(static m => m.ManaDiff);
     public int StamDiff => Read(static m => m.StamDiff);
     public bool IsDead => Read(static m => m.IsDead);
-    public bool IsPoisoned => Read(static m => m.IsPoisoned);
+    // Golden Age: scripts do Legion não podem detectar poison automaticamente.
+    // Cure manual continua disponível normalmente.
+    public bool IsPoisoned => false;
     public int HitsMax => Read(static m => m.HitsMax);
     public int Hits => Read(static m => m.Hits);
     public int StaminaMax => Read(static m => m.StaminaMax);
@@ -75,7 +77,6 @@ public class ApiMobile : ApiEntity
     public override string __class__ => "ApiMobile";
 
     private Mobile mobile;
-
     /// <summary>
     /// Gets the Mobile without thread marshalling. Must only be called from code already executing on the main thread.
     /// </summary>

@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: BSD-2-Clause
+// SPDX-License-Identifier: BSD-2-Clause
 
 using ClassicUO.Game.UI.Controls;
 using ClassicUO.Utility;
@@ -9,9 +9,10 @@ namespace ClassicUO.Game.UI.Gumps.Login
     {
         public LoginBackground(World world) : base(world, 0, 0)
         {
-            if (Client.Game.UO.Version >= ClientVersion.CV_706400)
+            // Golden Age: força sempre o background clássico.
+            if (false)
             {
-                // Background
+                // Background moderno
                 Add
                 (
                     new GumpPicTiled
@@ -21,7 +22,8 @@ namespace ClassicUO.Game.UI.Gumps.Login
                         640,
                         480,
                         0x0150
-                    ) { AcceptKeyboardInput = false }
+                    )
+                    { AcceptKeyboardInput = false }
                 );
 
                 // UO Flag
@@ -29,7 +31,7 @@ namespace ClassicUO.Game.UI.Gumps.Login
             }
             else
             {
-                // Background
+                // Background clássico
                 Add
                 (
                     new GumpPicTiled
@@ -39,11 +41,13 @@ namespace ClassicUO.Game.UI.Gumps.Login
                         640,
                         480,
                         0x0E14
-                    ) { AcceptKeyboardInput = false }
+                    )
+                    { AcceptKeyboardInput = false }
                 );
 
                 // Border
                 Add(new GumpPic(0, 0, 0x157C, 0) { AcceptKeyboardInput = false });
+
                 // UO Flag
                 Add(new GumpPic(0, 4, 0x15A0, 0) { AcceptKeyboardInput = false });
 
@@ -59,7 +63,6 @@ namespace ClassicUO.Game.UI.Gumps.Login
                     }
                 );
             }
-
 
             CanCloseWithEsc = false;
             CanCloseWithRightClick = false;
